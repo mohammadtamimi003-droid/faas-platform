@@ -1,5 +1,7 @@
 package faas_platform.controllers;
 
+import faas_platform.dto.LoginRequest;
+import faas_platform.dto.RegisterRequest;
 import faas_platform.models.User;
 import faas_platform.services.UserService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +17,11 @@ public class AuthController {
         this.userService=userService;
     }
     @PostMapping("/register")
-    public User createUser(@RequestBody User newUser){
-        return userService.createUser(newUser);
+    public User createUser(@RequestBody RegisterRequest request) {
+        return userService.createUser(request);
+    }
+    @PostMapping("/login")
+    public String login(@RequestBody LoginRequest request){
+        return userService.login(request);
     }
 }
