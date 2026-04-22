@@ -1,5 +1,6 @@
 package faas_platform.services;
 
+import faas_platform.dto.AuthResponse;
 import faas_platform.dto.LoginRequest;
 import faas_platform.dto.RegisterRequest;
 import faas_platform.models.User;
@@ -19,7 +20,7 @@ public class UserService {
          this.userRepository=userRepository;
          this.passwordEncoder=passwordEncoder;
      }
-    public User createUser(RegisterRequest request) {
+    public AuthResponse createUser(RegisterRequest request) {
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new RuntimeException("Email already exists");
@@ -32,19 +33,18 @@ public class UserService {
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
-        return userRepository.save(user);
+        userRepository.save(user);
+        return new AuthResponse(JwtUtil.generateToken(user.getEmail()));
     }
-    public String login(LoginRequest request){
+    public AuthResponse login(LoginRequest request){
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+            throw new RuntimeException("Invalid email or password");
         }
 
-        String token = JwtUtil.generateToken(user.getEmail());
-
-        return token;
+        return new AuthResponse(JwtUtil.generateToken(user.getEmail()));
     }
      public Optional<User> getUserByEmail(String email){
          return userRepository.findByEmail(email);
