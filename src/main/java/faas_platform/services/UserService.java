@@ -5,7 +5,7 @@ import faas_platform.dto.LoginRequest;
 import faas_platform.dto.RegisterRequest;
 import faas_platform.models.User;
 import faas_platform.repositories.UserRepository;
-import faas_platform.security.JwtUtil;
+import faas_platform.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,9 +16,12 @@ import java.util.Optional;
 public class UserService {
      private final UserRepository userRepository;
      private final PasswordEncoder passwordEncoder;
-     public UserService(UserRepository userRepository,PasswordEncoder passwordEncoder){
+     private final JwtService jwtService;
+
+    public UserService(UserRepository userRepository,PasswordEncoder passwordEncoder,JwtService jwtService){
          this.userRepository=userRepository;
          this.passwordEncoder=passwordEncoder;
+         this.jwtService =jwtService;
      }
     public AuthResponse createUser(RegisterRequest request) {
 
@@ -34,7 +37,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
         userRepository.save(user);
-        return new AuthResponse(JwtUtil.generateToken(user.getEmail()));
+        return new AuthResponse(jwtService.generateToken(user.getEmail()));
     }
     public AuthResponse login(LoginRequest request){
         User user = userRepository.findByEmail(request.getEmail())
@@ -44,15 +47,6 @@ public class UserService {
             throw new RuntimeException("Invalid email or password");
         }
 
-        return new AuthResponse(JwtUtil.generateToken(user.getEmail()));
+        return new AuthResponse(jwtService.generateToken(user.getEmail()));
     }
-     public Optional<User> getUserByEmail(String email){
-         return userRepository.findByEmail(email);
-     }
-     public List<User> getAllUsers(){
-         return userRepository.findAll();
-     }
-     public User updateUser(User user){
-         return userRepository.save(user);
-     }
 }
