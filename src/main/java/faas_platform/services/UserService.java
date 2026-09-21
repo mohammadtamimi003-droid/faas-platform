@@ -9,9 +9,6 @@ import faas_platform.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
-
 @Service
 public class UserService {
      private final UserRepository userRepository;
@@ -37,7 +34,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
         userRepository.save(user);
-        return new AuthResponse(jwtService.generateToken(user.getEmail()));
+        return buildAuthResponse(user);
     }
     public AuthResponse login(LoginRequest request){
         User user = userRepository.findByEmail(request.getEmail())
@@ -47,6 +44,9 @@ public class UserService {
             throw new RuntimeException("Invalid email or password");
         }
 
+        return buildAuthResponse(user);
+    }
+    private AuthResponse buildAuthResponse(User user) {
         return new AuthResponse(jwtService.generateToken(user.getEmail()));
     }
 }
